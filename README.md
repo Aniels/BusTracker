@@ -2,11 +2,14 @@
 
 > **即時、開源、可擴充的公車位置查詢系統**
 
-BusTracker 透過 **FastAPI**、**React + Leaflet.js** 與 **Docker Compose** 打造一站式的公車即時位置查詢服務。專案不僅適合政府或學術單位快速驗證原型，也方便開發者二次開發、客製功能或部署到雲端。
+BusTracker 透過 **FastAPI**、**React + Leaflet.js** 與 **Docker Compose** 規劃一站式的公車即時位置查詢服務。專案不僅適合政府或學術單位快速驗證原型，也方便開發者二次開發、客製功能或部署到雲端。
+
+> [!IMPORTANT]
+> **Repository status (2026-08-18):** 目前 `main` 主要保存需求、架構、里程碑與 TDX 研究資料；下方 `backend/`、`frontend/`、`collector/`、`docker-compose.yml` 等屬於 **target / planned architecture**，尚未存在於目前 repository tree。歷史脈絡與重啟資訊請見 [`docs/project-archive.md`](docs/project-archive.md)，資料／串流選型的歷史 ADR 請見 [`docs/ADR-0001-data-and-streaming-baseline.md`](docs/ADR-0001-data-and-streaming-baseline.md)。
 
 ---
 
-## ✨ 特色功能
+## ✨ 特色功能（目標）
 
 | 類別 | 功能 | 說明 |
 |------|------|------|
@@ -17,7 +20,7 @@ BusTracker 透過 **FastAPI**、**React + Leaflet.js** 與 **Docker Compose** �
 
 ---
 
-## 🏗️ 技術架構
+## 🏗️ 技術架構（歷史設計基線）
 
 ```mermaid
 flowchart LR
@@ -28,83 +31,78 @@ flowchart LR
         E((Kafka/RabbitMQ)) --> A
     end
     subgraph Worker
-        F(Tracker Collector) --> E
+        F(Tracker Collector) --> E
     end
     subgraph Frontend
         G(React + Leaflet.js) -->|SSE/WebSocket| A
     end
 ```
 
-> - **PostgreSQL**：儲存靜態路線、站牌、行駛規劃。
-> - **MongoDB**：寫入時間序列之車輛位置。
-> - **Redis**：快取熱點資料，加速讀取。
-> - **Kafka**：串流解耦，穩定收集外部定位資料。
-
-完整圖見 `docs/architecture.png`。
+> - **PostgreSQL**：規劃儲存靜態路線、站牌、行駛規劃。
+> - **MongoDB**：規劃寫入時間序列之車輛位置。
+> - **Redis**：規劃快取熱點／latest-state 資料。
+> - **Kafka**：規劃作為串流解耦與外部定位資料 ingestion。
+>
+> 以上為 2025 年的 target architecture；重新實作前應依 MVP workload 與 benchmark 重新驗證是否需要全部元件。
 
 ---
 
 ## 🚀 快速開始
 
-### 1. 先決條件
+> 目前尚未有可執行的 application scaffold / Docker Compose。下列內容保留為原始開發目標，待實作後更新。
 
-- Docker 20.10+
-- Docker Compose v2
+### 1. 先決條件（規劃）
 
-### 2. 取得原始碼並啟動
+- Docker 20.10+
+- Docker Compose v2
+
+### 2. 預期啟動方式
 
 ```bash
 # Clone
-$ git clone https://github.com/your‑org/openbustracker.git
-$ cd bustracker
+$ git clone https://github.com/Aniels/BusTracker.git
+$ cd BusTracker
 
-# 環境變數（可參考 .env.sample 自行調整）
+# 預期：環境變數（待提供 .env.sample）
 $ cp .env.sample .env
 
-# Build & Run
+# 預期：Build & Run（待提供 docker-compose.yml）
 $ docker compose up -d --build
 ```
 
-系統完成後：
-
-| 服務            | URL                                   |
-|-----------------|----------------------------------------|
-| 前端            | <http://localhost:3000>                |
-| Backend API     | <http://localhost:8000/api>            |
-| API 文件 (Swagger) | <http://localhost:8000/docs>          |
-| PgAdmin (選用)  | <http://localhost:5050>                |
-
-### 3. 開發模式
+### 3. 預期測試方式
 
 ```bash
-# 後端 hot‑reload
-$ docker compose exec backend uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
-
-# 前端 hot‑reload
-$ npm --prefix frontend install && npm --prefix frontend run dev
-```
-
-### 4. 執行測試
-
-```bash
+# 待 backend/tests 與 Docker Compose 建立後啟用
 $ docker compose exec backend pytest -q
 ```
 
 ---
 
-## 📁 目錄結構
+## 📁 目標目錄結構
 
-```
-openbustracker/
-├── backend/           # FastAPI 源碼
-│   ├── app/
-│   └── tests/
-├── collector/         # 定位資料收集器 (Kafka Producer)
-├── frontend/          # React + Vite + Leaflet.js
-├── docs/              # 架構圖、API 說明
-├── docker-compose.yml
+```text
+BusTracker/
+├── backend/           # Planned: FastAPI source
+│   ├── app/
+│   └── tests/
+├── collector/         # Planned: transit-data collector
+├── frontend/          # Planned: React + Vite + Leaflet.js
+├── data/              # Existing: TDX research/sample data
+├── docs/              # Existing: SRS, milestones, architecture/archive docs
+├── docker-compose.yml # Planned
 └── README.md
 ```
+
+---
+
+## 📚 現有文件
+
+- [`docs/SRS.md`](docs/SRS.md) — 2025-04-19 軟體需求規格基線
+- [`docs/milestones.md`](docs/milestones.md) — 12 週開發里程碑規劃
+- [`docs/system-architecture.md`](docs/system-architecture.md) — 歷史系統架構摘要
+- [`docs/project-archive.md`](docs/project-archive.md) — ChatGPT Project 知識搬遷、設計演進、未完成工作與 restart point
+- [`docs/ADR-0001-data-and-streaming-baseline.md`](docs/ADR-0001-data-and-streaming-baseline.md) — PostgreSQL / MongoDB / Redis / Kafka 的歷史選型與 revisit conditions
 
 ---
 
@@ -116,9 +114,7 @@ openbustracker/
 
 ## 🔗 參考資源
 
-- [PTX 交通部運輸資料服務平台](https://ptx.transportdata.tw/)
+- [TDX 運輸資料流通服務](https://tdx.transportdata.tw/)
 - [FastAPI](https://fastapi.tiangolo.com/)
 - [Leaflet.js](https://leafletjs.com/)
-- [Awesome Transit Open Data](https://github.com/Transitland/awesome-transit)
-
-
+- [Awesome Transit Open Data](https://github.com/Transitland/awesome-transit)
